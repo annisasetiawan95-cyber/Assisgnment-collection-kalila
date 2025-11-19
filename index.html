@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment Collection</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Font (Nunito) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Menerapkan font Nunito sebagai font default */
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        /* Style untuk kartu mata pelajaran agar bisa diklik */
+        .subject-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<!-- Latar belakang gradien -->
+<body class="bg-gradient-to-br from-indigo-200 via-purple-300 to-pink-300 min-h-screen transition-all duration-500">
+
+    <!-- Kontainer Utama Aplikasi -->
+    <div id="app-container" class="min-h-screen flex items-center justify-center p-4">
+
+        <!-- ========================== -->
+        <!--      HALAMAN LOGIN       -->
+        <!-- ========================== -->
+        <div id="login-page" class="w-full max-w-md">
+            <div class="bg-white bg-opacity-90 backdrop-blur-lg shadow-2xl rounded-2xl p-8">
+                <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Hai kiddos!</h1>
+                <p class="text-center text-gray-600 mb-8">Silakan login ke Assignment Collection</p>
+                
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="username" class="block text-sm font-bold text-gray-700 mb-2">Username</label>
+                        <input type="text" id="username" name="username" placeholder="admin / guru / siswa" class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-sm font-bold text-gray-700 mb-2">Password</label>
+                        <input type="password" id="password" name="password" placeholder="••••••••" class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                    </div>
+                    
+                    <div id="login-error" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6" role="alert">
+                        <span class="block sm:inline">Username atau password salah.</span>
+                    </div>
+
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transform hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+                        Login
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================================== -->
+        <!--    HALAMAN DASHBOARD (Pilih Mapel)  -->
+        <!-- ================================== -->
+        <div id="dashboard-page" class="hidden w-full h-full max-w-6xl mx-auto">
+            <div class="bg-white bg-opacity-90 backdrop-blur-lg shadow-2xl rounded-2xl p-8 min-h-[80vh]">
+                
+                <!-- Header Dashboard -->
+                <header class="flex flex-col md:flex-row justify-between items-center pb-6 border-b border-gray-300 mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-800">Dashboard Assignment Collection</h1>
+                        <p id="user-info" class="text-lg text-gray-600">Selamat datang, <span id="user-name" class="font-bold"></span>! (Role: <span id="user-role" class="font-bold capitalize"></span>)</p>
+                    </div>
+                    <button id="logout-button" class="mt-4 md:mt-0 w-full md:w-auto bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg shadow-md transform hover:-translate-y-0.5 transition-all duration-300">
+                        Logout
+                    </button>
+                </header>
+
+                <!-- Konten Dashboard (Sekarang berisi daftar Mapel) -->
+                <main id="dashboard-content">
+                    
+                    <!-- Kontainer untuk Daftar Mata Pelajaran -->
+                    <section id="subject-selection-section">
+                        <h2 class="text-2xl font-bold text-gray-700 mb-4">Pilih Mata Pelajaran</h2>
+                        <!-- Daftar Mapel akan dirender oleh JS di sini -->
+                        <div id="subject-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Contoh kartu mapel (akan dibuat oleh JS) -->
+                            <!--
+                            <div class="subject-card bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-xl">
+                                <h3 class="text-xl font-bold text-indigo-700">Matematika</h3>
+                                <p class="text-gray-600 mt-2">Lihat daftar tugas dan pengumpulan</p>
+                            </div>
+                            -->
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+        
+        <!-- ================================== -->
+        <!--    HALAMAN DETAIL MATA PELAJARAN   -->
+        <!-- ================================== -->
+        <div id="subject-page" class="hidden w-full h-full max-w-6xl mx-auto">
+            <div class="bg-white bg-opacity-90 backdrop-blur-lg shadow-2xl rounded-2xl p-8 min-h-[80vh]">
+                
+                <!-- Header Halaman Mapel -->
+                <header class="flex flex-col md:flex-row justify-between items-center pb-6 border-b border-gray-300 mb-6">
+                    <div>
+                        <button id="back-to-dashboard" class="mb-2 text-sm text-indigo-600 hover:underline">&larr; Kembali ke Daftar Mapel</button>
+                        <h1 id="subject-page-title" class="text-3xl font-bold text-gray-800">Mata Pelajaran: ...</h1>
+                    </div>
+                    <button id="logout-button-2" class="mt-4 md:mt-0 w-full md:w-auto bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg shadow-md transform hover:-translate-y-0.5 transition-all duration-300">
+                        Logout
+                    </button>
+                </header>
+
+                <!-- Konten Halaman Mapel (Dinamis berdasarkan Role) -->
+                <main id="subject-page-content">
+
+                    <!-- ===== TAMPILAN UNTUK ADMIN (di halaman mapel) ===== -->
+                    <div id="admin-view-subject" class="hidden space-y-8">
+                        <section>
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-2xl font-bold text-gray-700">Kelola Tugas</h2>
+                                <button onclick="showTugasModal(null)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-5 rounded-lg shadow-md transition-all duration-300">
+                                    + Buat Tugas Baru
+                                </button>
+                            </div>
+                            <div id="admin-tugas-list-subject" class="bg-gray-50 p-4 rounded-lg border border-gray-200"></div>
+                        </section>
+                        <section>
+                            <h2 class="text-2xl font-bold text-gray-700 mb-4">Semua Tugas Terkumpul</h2>
+                            <div id="admin-submission-list-subject" class="bg-gray-50 p-4 rounded-lg border border-gray-200"></div>
+                        </section>
+                    </div>
+
+                    <!-- ===== TAMPILAN UNTUK GURU (di halaman mapel) ===== -->
+                    <div id="guru-view-subject" class="hidden space-y-8">
+                        <section>
+                             <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-2xl font-bold text-gray-700">Kelola Tugas Anda</h2>
+                                <button onclick="showTugasModal(null)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-5 rounded-lg shadow-md transition-all duration-300">
+                                    + Buat Tugas Baru
+                                </button>
+                            </div>
+                            <div id="guru-tugas-list-subject" class="bg-gray-50 p-4 rounded-lg border border-gray-200"></div>
+                        </section>
+                        <section>
+                            <h2 class="text-2xl font-bold text-gray-700 mb-4">Tugas Terkumpul</h2>
+                            <div id="guru-submission-list-subject" class="bg-gray-50 p-4 rounded-lg border border-gray-200"></div>
+                        </section>
+                    </div>
+
+                    <!-- ===== TAMPILAN UNTUK SISWA (di halaman mapel) ===== -->
+                    <div id="siswa-view-subject" class="hidden space-y-8">
+                        <section>
+                            <h2 class="text-2xl font-bold text-gray-700 mb-4">Daftar Tugas</h2>
+                            <div id="siswa-tugas-list-subject" class="bg-gray-50 p-4 rounded-lg border border-gray-200"></div>
+                        </section>
+                        <section>
+                            <h2 class="text-2xl font-bold text-gray-700 mb-4">Tugas yang Sudah Anda Kumpulkan</h2>
+                            <div id="siswa-submission-list-subject" class="bg-gray-50 p-4 rounded-lg border border-gray-200"></div>
+                        </section>
+                    </div>
+
+                </main>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================== -->
+    <!--     MODAL BUAT/EDIT TUGAS    -->
+    <!-- ========================== -->
+    <div id="tugas-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-lg">
+            <form id="tugas-form">
+                <h2 id="tugas-modal-title" class="text-2xl font-bold mb-6">Buat Tugas Baru</h2>
+                <input type="hidden" id="tugas-id">
+                
+                <!-- Input Mata Pelajaran (Otomatis terisi, tidak bisa diubah) -->
+                <div class="mb-4">
+                    <label for="tugas-subject" class="block text-sm font-bold text-gray-700 mb-2">Mata Pelajaran</label>
+                    <input type="text" id="tugas-subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-none" readonly>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="tugas-title" class="block text-sm font-bold text-gray-700 mb-2">Judul Tugas</label>
+                    <input type="text" id="tugas-title" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+                <div class="mb-4">
+                    <label for="tugas-desc" class="block text-sm font-bold text-gray-700 mb-2">Deskripsi</label>
+                    <textarea id="tugas-desc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required></textarea>
+                </div>
+                <div class="mb-6">
+                    <label for="tugas-deadline" class="block text-sm font-bold text-gray-700 mb-2">Deadline</label>
+                    <input type="date" id="tugas-deadline" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+
+                <div class="flex justify-end space-x-4">
+                    <button type="button" onclick="hideTugasModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-5 rounded-lg transition-all duration-300">
+                        Batal
+                    </button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-5 rounded-lg shadow-md transition-all duration-300">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================== -->
+    <!--     MODAL UPLOAD TUGAS (Siswa)    -->
+    <!-- ========================== -->
+    <div id="submit-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-lg">
+            <form id="submit-form">
+                <h2 class="text-2xl font-bold mb-4">Kumpulkan Tugas</h2>
+                <p class="mb-6 text-gray-700">Anda akan mengumpulkan untuk: <span id="submit-tugas-title" class="font-bold"></span></p>
+                <input type="hidden" id="submit-tugas-id">
+                <div class="mb-6">
+                    <label for="submit-file" class="block text-sm font-bold text-gray-700 mb-2">Upload File</label>
+                    <input type="file" id="submit-file" class="w-full px-3 py-2 border border-gray-300 rounded-lg file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200" required>
+                </div>
+                <div id="submit-message" class="hidden text-center p-3 rounded-lg mb-4"></div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" onclick="hideSubmitModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-5 rounded-lg transition-all duration-300">
+                        Batal
+                    </button>
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-5 rounded-lg shadow-md transition-all duration-300">
+                        Kumpulkan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ========================== -->
+    <!--           SCRIPT           -->
+    <!-- ========================== -->
+    <script>
+        // === STATE APLIKASI ===
+        let currentUser = null;
+        let currentSubject = null; // State baru untuk melacak mapel yang dipilih
+        
+        // Data dummy untuk tugas (sekarang dengan mata pelajaran)
+        let mockTugas = [
+            { id: 1, subject: 'Matematika', title: 'Tugas Matematika - Bab 1', description: 'Kerjakan soal latihan di LKS halaman 10-12.', deadline: '2025-11-25', createdBy: 'guru' },
+            { id: 2, subject: 'Bahasa Indonesia', title: 'Makalah Bahasa Indonesia', description: 'Buat makalah tentang Sumpah Pemuda (min. 3 halaman).', deadline: '2025-11-28', createdBy: 'guru' },
+            { id: 3, subject: 'Biologi', title: 'Presentasi Biologi', description: 'Siapkan slide presentasi tentang fotosintesis.', deadline: '2025-12-01', createdBy: 'admin' },
+            { id: 4, subject: 'Matematika', title: 'Tugas Aljabar', description: 'Selesaikan 5 soal persamaan linear.', deadline: '2025-12-02', createdBy: 'admin' }
+        ];
+        
+        let mockSubmissions = [
+            { id: 1, tugasId: 1, siswaName: 'Siswa A (Contoh)', fileName: 'tugas_mtk_siswa_a.pdf', submittedAt: '2025-11-23' },
+            { id: 2, tugasId: 2, siswaName: 'Siswa B (Contoh)', fileName: 'makalah_sumpah_pemuda_b.docx', submittedAt: '2025-11-24' },
+            { id: 3, tugasId: 4, siswaName: 'siswa', fileName: 'aljabar_siswa.pdf', submittedAt: '2025-12-01' }
+        ];
+
+        // === ELEMEN DOM ===
+        const loginPage = document.getElementById('login-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const subjectPage = document.getElementById('subject-page');
+        
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const logoutButton = document.getElementById('logout-button');
+        const logoutButton2 = document.getElementById('logout-button-2');
+        const backToDashboardButton = document.getElementById('back-to-dashboard');
+        
+        // Elemen Info User
+        const userInfoName = document.getElementById('user-name');
+        const userInfoRole = document.getElementById('user-role');
+        
+        // Kontainer Halaman Dashboard (Pilih Mapel)
+        const subjectListContainer = document.getElementById('subject-list-container');
+
+        // Elemen Halaman Detail Mapel
+        const subjectPageTitle = document.getElementById('subject-page-title');
+        const adminViewSubject = document.getElementById('admin-view-subject');
+        const guruViewSubject = document.getElementById('guru-view-subject');
+        const siswaViewSubject = document.getElementById('siswa-view-subject');
+
+        // Elemen Modal Tugas
+        const tugasModal = document.getElementById('tugas-modal');
+        const tugasModalTitle = document.getElementById('tugas-modal-title');
+        const tugasForm = document.getElementById('tugas-form');
+        const tugasIdInput = document.getElementById('tugas-id');
+        const tugasSubjectInput = document.getElementById('tugas-subject'); // Input mapel baru
+        const tugasTitleInput = document.getElementById('tugas-title');
+        const tugasDescInput = document.getElementById('tugas-desc');
+        const tugasDeadlineInput = document.getElementById('tugas-deadline');
+
+        // Elemen Modal Submit
+        const submitModal = document.getElementById('submit-modal');
+        const submitTugasIdInput = document.getElementById('submit-tugas-id');
+        const submitTugasTitle = document.getElementById('submit-tugas-title');
+        const submitForm = document.getElementById('submit-form');
+        const submitFileInput = document.getElementById('submit-file');
+        const submitMessage = document.getElementById('submit-message');
+
+        // === FUNGSI LOGIKA ===
+
+        // 0. Fungsi Logout Terpusat
+        function handleLogout() {
+            currentUser = null;
+            currentSubject = null;
+            loginPage.classList.remove('hidden');
+            dashboardPage.classList.add('hidden');
+            subjectPage.classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // 1. Logika Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.toLowerCase();
+            const password = document.getElementById('password').value;
+
+            const validUsers = { 'admin': '123', 'guru': '123', 'siswa': '123' };
+
+            if (validUsers[username] && validUsers[username] === password) {
+                currentUser = { username: username, role: username };
+                loginError.classList.add('hidden');
+                showDashboard();
+            } else {
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        // 2. Logika Logout (Listener)
+        logoutButton.addEventListener('click', handleLogout);
+        logoutButton2.addEventListener('click', handleLogout);
+        
+        // Listener Tombol Kembali
+        backToDashboardButton.addEventListener('click', showDashboard);
+
+        // 3. Tampilkan Dashboard (Pilihan Mapel)
+        function showDashboard() {
+            loginPage.classList.add('hidden');
+            subjectPage.classList.add('hidden');
+            dashboardPage.classList.remove('hidden');
+            currentSubject = null;
+
+            // Set info user
+            userInfoName.textContent = currentUser.username;
+            userInfoRole.textContent = currentUser.role;
+
+            // Render daftar mata pelajaran
+            renderSubjectSelection();
+        }
+
+        // 4. Render Daftar Pilihan Mata Pelajaran
+        function renderSubjectSelection() {
+            subjectListContainer.innerHTML = '';
+            // Ambil semua mapel unik dari data tugas
+            const subjects = [...new Set(mockTugas.map(t => t.subject))];
+            
+            if (subjects.length === 0) {
+                 subjectListContainer.innerHTML = '<p class="text-gray-500 italic text-center col-span-full">Belum ada mata pelajaran.</p>';
+                 return;
+            }
+
+            subjects.forEach(subject => {
+                // Hitung jumlah tugas per mapel
+                const taskCount = mockTugas.filter(t => t.subject === subject).length;
+                
+                const card = `
+                    <div onclick="showSubjectPage('${subject}')" class="subject-card bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-xl">
+                        <h3 class="text-xl font-bold text-indigo-700">${subject}</h3>
+                        <p class="text-gray-600 mt-2">${taskCount} Tugas tersedia</p>
+                    </div>
+                `;
+                subjectListContainer.innerHTML += card;
+            });
+        }
+
+        // 5. Tampilkan Halaman Detail Mata Pelajaran
+        function showSubjectPage(subjectName) {
+            currentSubject = subjectName;
+            dashboardPage.classList.add('hidden');
+            subjectPage.classList.remove('hidden');
+
+            subjectPageTitle.textContent = `Mata Pelajaran: ${subjectName}`;
+            
+            renderSubjectSpecificViews();
+        }
+
+        // 6. Render Konten di Halaman Detail Mapel (sesuai role)
+        function renderSubjectSpecificViews() {
+            if (!currentSubject) return; // Pengaman jika tidak ada mapel terpilih
+
+            // Sembunyikan semua view dulu
+            adminViewSubject.classList.add('hidden');
+            guruViewSubject.classList.add('hidden');
+            siswaViewSubject.classList.add('hidden');
+
+            // Tampilkan view berdasarkan role
+            if (currentUser.role === 'admin') {
+                adminViewSubject.classList.remove('hidden');
+                renderTugasList('admin-tugas-list-subject', currentSubject);
+                renderSubmissionList('admin-submission-list-subject', currentSubject);
+            } else if (currentUser.role === 'guru') {
+                guruViewSubject.classList.remove('hidden');
+                renderTugasList('guru-tugas-list-subject', currentSubject);
+                renderSubmissionList('guru-submission-list-subject', currentSubject);
+            } else if (currentUser.role === 'siswa') {
+                siswaViewSubject.classList.remove('hidden');
+                renderTugasList('siswa-tugas-list-subject', currentSubject);
+                renderSiswaSubmissions('siswa-submission-list-subject', currentSubject);
+            }
+        }
+
+
+        // 7. Render Daftar Tugas (Telah dimodifikasi untuk filter per mapel)
+        function renderTugasList(elementId, subject) {
+            const listContainer = document.getElementById(elementId);
+            listContainer.innerHTML = ''; // Kosongkan list
+            
+            // Filter tugas berdasarkan mapel yang dipilih
+            const filteredTugas = mockTugas.filter(t => t.subject === subject);
+
+            if (filteredTugas.length === 0) {
+                listContainer.innerHTML = '<p class="text-gray-500 italic">Belum ada tugas untuk mata pelajaran ini.</p>';
+                return;
+            }
+
+            filteredTugas.forEach(tugas => {
+                const isSiswa = currentUser.role === 'siswa';
+                const alreadySubmitted = mockSubmissions.find(s => s.tugasId === tugas.id && s.siswaName === currentUser.username);
+
+                const card = `
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 mb-4 shadow-sm flex flex-col md:flex-row justify-between md:items-center">
+                        <div>
+                            <h3 class="text-lg font-bold text-indigo-700">${tugas.title}</h3>
+                            <p class="text-gray-600">${tugas.description}</p>
+                            <p class="text-sm text-red-600 font-medium mt-1">Deadline: ${tugas.deadline}</p>
+                            ${!isSiswa ? `<p class="text-xs text-gray-500">Dibuat oleh: ${tugas.createdBy}</p>` : ''}
+                        </div>
+                        <div class="flex space-x-2 mt-4 md:mt-0">
+                            ${currentUser.role === 'admin' || currentUser.role === 'guru' ? `
+                                <button onclick="showTugasModal(${tugas.id})" class="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-bold py-2 px-4 rounded-lg transition-all duration-300">Edit</button>
+                                <button onclick="deleteTugas(${tugas.id})" class="bg-red-500 hover:bg-red-600 text-white text-sm font-bold py-2 px-4 rounded-lg transition-all duration-300">Hapus</button>
+                            ` : ''}
+                            ${currentUser.role === 'siswa' ? `
+                                ${alreadySubmitted ? 
+                                    '<span class="bg-green-200 text-green-800 text-sm font-bold py-2 px-4 rounded-lg">Sudah Dikumpulkan</span>' : 
+                                    `<button onclick="showSubmitModal(${tugas.id})" class="bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2 px-4 rounded-lg transition-all duration-300">Kumpulkan Tugas</button>`
+                                }
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                listContainer.innerHTML += card;
+            });
+        }
+
+        // 8. Render Daftar Submission (Filter per mapel)
+        function renderSubmissionList(elementId, subject) {
+            const listContainer = document.getElementById(elementId);
+            listContainer.innerHTML = '';
+            
+            // 1. Dapatkan ID tugas yang termasuk dalam mapel ini
+            const subjectTugasIds = mockTugas.filter(t => t.subject === subject).map(t => t.id);
+            // 2. Filter submission berdasarkan ID tugas tsb
+            const filteredSubmissions = mockSubmissions.filter(s => subjectTugasIds.includes(s.tugasId));
+
+            if (filteredSubmissions.length === 0) {
+                listContainer.innerHTML = '<p class="text-gray-500 italic">Belum ada tugas yang dikumpulkan untuk mata pelajaran ini.</p>';
+                return;
+            }
+
+            filteredSubmissions.forEach(sub => {
+                const tugas = mockTugas.find(t => t.id === sub.tugasId);
+                const card = `
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 mb-4 shadow-sm">
+                        <h3 class="text-lg font-bold text-gray-800">${sub.siswaName}</h3>
+                        <p class="text-gray-600">Mengumpulkan untuk: <span class="font-medium text-indigo-700">${tugas ? tugas.title : 'Tugas Dihapus'}</span></p>
+                        <p class="text-sm text-gray-500 mt-1">File: <span class="text-blue-600 underline">${sub.fileName}</span></p>
+                        <p class="text-sm text-gray-500">Waktu: ${sub.submittedAt}</p>
+                    </div>
+                `;
+                listContainer.innerHTML += card;
+            });
+        }
+
+        // 9. Render Daftar Submission (Spesifik Siswa dan per mapel)
+        function renderSiswaSubmissions(elementId, subject) {
+            const listContainer = document.getElementById(elementId);
+            listContainer.innerHTML = '';
+
+            const subjectTugasIds = mockTugas.filter(t => t.subject === subject).map(t => t.id);
+            const mySubmissions = mockSubmissions.filter(s => 
+                s.siswaName === currentUser.username && subjectTugasIds.includes(s.tugasId)
+            );
+
+            if (mySubmissions.length === 0) {
+                listContainer.innerHTML = '<p class="text-gray-500 italic">Anda belum mengumpulkan tugas apapun di mata pelajaran ini.</p>';
+                return;
+            }
+
+            mySubmissions.forEach(sub => {
+                const tugas = mockTugas.find(t => t.id === sub.tugasId);
+                const card = `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4 shadow-sm">
+                        <h3 class="text-lg font-bold text-green-800">${tugas ? tugas.title : 'Tugas Dihapus'}</h3>
+                        <p class="text-gray-700">File: <span class="text-blue-600 underline">${sub.fileName}</span></p>
+                        <p class="text-sm text-gray-600">Dikumpulkan pada: ${sub.submittedAt}</p>
+                    </div>
+                `;
+                listContainer.innerHTML += card;
+            });
+        }
+
+        // === FUNGSI MODAL TUGAS (ADMIN/GURU) ===
+
+        function showTugasModal(id = null) {
+            tugasForm.reset();
+            if (id) {
+                // Mode Edit
+                const tugas = mockTugas.find(t => t.id === id);
+                tugasModalTitle.textContent = 'Edit Tugas';
+                tugasIdInput.value = tugas.id;
+                tugasSubjectInput.value = tugas.subject; // Isi mapel
+                tugasTitleInput.value = tugas.title;
+                tugasDescInput.value = tugas.description;
+                tugasDeadlineInput.value = tugas.deadline;
+            } else {
+                // Mode Buat Baru
+                tugasModalTitle.textContent = 'Buat Tugas Baru';
+                tugasIdInput.value = '';
+                tugasSubjectInput.value = currentSubject; // Otomatis isi mapel saat ini
+            }
+            tugasModal.classList.remove('hidden');
+        }
+
+        function hideTugasModal() {
+            tugasModal.classList.add('hidden');
+        }
+
+        tugasForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = tugasIdInput.value;
+            const newTugasData = {
+                title: tugasTitleInput.value,
+                description: tugasDescInput.value,
+                deadline: tugasDeadlineInput.value,
+                subject: tugasSubjectInput.value, // Simpan mapel
+                createdBy: currentUser.username
+            };
+
+            if (id) {
+                const index = mockTugas.findIndex(t => t.id == id);
+                mockTugas[index] = { ...mockTugas[index], ...newTugasData };
+            } else {
+                const newId = mockTugas.length > 0 ? Math.max(...mockTugas.map(t => t.id)) + 1 : 1;
+                mockTugas.push({ id: newId, ...newTugasData });
+            }
+
+            hideTugasModal();
+            // Refresh halaman mapel saat ini, bukan dashboard
+            renderSubjectSpecificViews(); 
+        });
+
+        function deleteTugas(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus tugas ini? Ini tidak bisa dibatalkan.')) {
+                 mockTugas = mockTugas.filter(t => t.id !== id);
+                 // Refresh halaman mapel saat ini
+                 renderSubjectSpecificViews();
+            }
+        }
+
+        // === FUNGSI MODAL SUBMIT (SISWA) ===
+
+        function showSubmitModal(tugasId) {
+            const tugas = mockTugas.find(t => t.id === tugasId);
+            submitTugasIdInput.value = tugasId;
+            submitTugasTitle.textContent = tugas.title;
+            submitForm.reset();
+            submitMessage.classList.add('hidden');
+            submitModal.classList.remove('hidden');
+        }
+
+        function hideSubmitModal() {
+            submitModal.classList.add('hidden');
+        }
+
+        submitForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const tugasId = parseInt(submitTugasIdInput.value);
+            const file = submitFileInput.files[0];
+
+            if (file) {
+                const newId = mockSubmissions.length > 0 ? Math.max(...mockSubmissions.map(s => s.id)) + 1 : 1;
+                mockSubmissions.push({
+                    id: newId,
+                    tugasId: tugasId,
+                    siswaName: currentUser.username,
+                    fileName: file.name,
+                    submittedAt: new Date().toISOString().split('T')[0]
+                });
+
+                submitMessage.textContent = 'Tugas berhasil dikumpulkan!';
+                submitMessage.classList.remove('hidden', 'bg-red-200', 'text-red-800');
+                submitMessage.classList.add('bg-green-200', 'text-green-800');
+
+                setTimeout(() => {
+                    hideSubmitModal();
+                    // Refresh halaman mapel saat ini
+                    renderSubjectSpecificViews(); 
+                }, 2000);
+
+            } else {
+                submitMessage.textContent = 'Silakan pilih file terlebih dahulu.';
+                submitMessage.classList.remove('hidden', 'bg-green-200', 'text-green-800');
+                submitMessage.classList.add('bg-red-200', 'text-red-800');
+            }
+        });
+
+    </script>
+</body>
+</html>
